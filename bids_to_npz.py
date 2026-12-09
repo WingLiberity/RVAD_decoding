@@ -64,8 +64,9 @@ def main():
         raise SystemExit(f'no *_eeg.set found under {bids}')
 
     for sp in sets:
-        sub = sp.name.split('_')[0]                       # sub-S1
-        task = sp.name.split('_')[2].replace('task-', '')  # keypress / counting
+        sub = sp.name.split('_')[0]                        # sub-S1
+        task = sp.name.split('_')[1].replace('task-', '')  # keypress / counting
+        record = sp.name.replace('_eeg.set', '')           # full record ID, e.g. S7_TC_AJ_20250625_1
         x, ch_names, sfreq = read_set(sp)
         y = read_labels(sp.with_name(sp.name.replace('_eeg.set', '_events.tsv')))
         if len(y) != x.shape[0]:
@@ -75,7 +76,7 @@ def main():
 
         dst = out / groups.get(sub, 'unknown') / sub / TASK.get(task, task) / 'pp_eeg_v2'
         dst.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(dst / f'{sub}_{task}.npz', epochs=x, labels=y)
+        np.savez_compressed(dst / f'{record}.npz', epochs=x, labels=y)
         print(f'{sp.name:52s} -> {dst}  {x.shape}  target={int(y.sum())}  sfreq={sfreq:g}')
 
 

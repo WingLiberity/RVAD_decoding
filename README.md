@@ -26,6 +26,11 @@ EEG epochs and evaluated on a held-out test split:
 | `models/` | one module per classifier; `__init__.py` is the model registry |
 | `bids_to_npz.py` | converts the BIDS derivative (`pp-eeg-v2`) to `.npz` |
 | `summarize.py` | merges the per-model CSVs into per-participant tables |
+| `requirements.txt` | Python dependencies |
+| `CITATION.cff` | citation metadata |
+| `LICENSE` | license text |
+| `.gitignore` | excludes `data/`, per-run CSVs and model checkpoints |
+| `README.md` | this file |
 | `results/reference/` | outputs reproduced on the released dataset |
 
 Every analysis is participant-specific: one model is fitted per recording, never
@@ -62,10 +67,10 @@ Resulting layout (group names follow `participants.tsv`):
 ```
 data/
 └── <group>/                 expert | junior | novice
-    └── sub-S1/
-        └── TC_AJ/           TC_AJ = keypress, TC_MS = counting
-            └── pp_eeg_v2/
-                └── sub-S1_keypress.npz     keys: epochs (1060, 64, 1001), labels (1060,)
+    └── <subject>/           e.g. sub-S1
+        └── <task>/          TC_AJ = keypress, TC_MS = counting
+            └── pp_eeg_v2/   output folder name written by bids_to_npz.py
+                └── <record>.npz    e.g. S7_TC_AJ_20250625_1.npz; keys: epochs (N, 64, 1001), labels (N,)
 ```
 
 `labels` follows the BIDS `trial_type`: `0 = non-target (standard)`,
@@ -143,14 +148,15 @@ accuracy and AUC are the metrics to compare; accuracy alone is inflated.
 
 ```
 results/
-├── svm_subject.csv                one row per participant and model
+├── svm_subject.csv                all participants for one model
 ├── eegnet_subject.csv
 ├── deepconvnet_subject.csv
 ├── fbchnet_subject.csv
+├── summary.csv                    mean ± SD across participants
 ├── per_participant_decoding.csv   wide table (all models side by side)
 ├── per_participant_decoding_long.csv
 ├── decode_metrics.csv
-└── reference/                     outputs shipped with the release
+└── reference/                     outputs shipped with the release (same files)
 ```
 
 ## Configuration

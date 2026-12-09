@@ -11,7 +11,6 @@ from pathlib import Path
 import pandas as pd
 
 MODELS = ['svm', 'eegnet', 'deepconvnet', 'fbchnet']
-GROUP = {'expert': 'expert', 'novice': 'junior', 'non-performance': 'novice'}
 
 
 def main():
@@ -26,7 +25,6 @@ def main():
         if not f.exists():
             continue
         d = pd.read_csv(f)
-        d['group'] = d['group'].map(lambda g: GROUP.get(g, g))
         d['model'] = m
         frames.append(d)
     if not frames:
